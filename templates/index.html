@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+</head>
+<body>
+    <main>
+        <h1>Student Performance Predictor</h1>
+
+        <form method="post">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+                {% for option in gender_options %}
+                <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="race">Race/Ethnicity</label>
+            <select id="race" name="race">
+                {% for option in race_options %}
+                <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="education">Parental Level of Education</label>
+            <select id="education" name="education">
+                {% for option in education_options %}
+                <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="lunch">Lunch</label>
+            <select id="lunch" name="lunch">
+                {% for option in lunch_options %}
+                <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="prep">Test Preparation Course</label>
+            <select id="prep" name="prep">
+                {% for option in prep_options %}
+                <option value="{{ option }}">{{ option }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="reading_score">Reading Score</label>
+            <input id="reading_score" name="reading_score" type="number" min="0" max="100" value="50" required>
+
+            <label for="writing_score">Writing Score</label>
+            <input id="writing_score" name="writing_score" type="number" min="0" max="100" value="50" required>
+
+            <button type="submit">Predict Math Score</button>
+        </form>
+
+        {% if prediction is not none %}
+        <p>Predicted Math Score: {{ prediction }}</p>
+        {% endif %}
+
+        {% if error %}
+        <p>{{ error }}</p>
+        {% endif %}
+    </main>
+</body>
+</html>

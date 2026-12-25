@@ -24,14 +24,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Train model (if model.pkl is missing)
+      - name: Train model
         run: |
-          if [ ! -f model.pkl ]; then
-            echo "Training model..."
-            python train_model.py
-          else
-            echo "model.pkl already present"
-          fi
+          echo "Training model..."
+          python train_model.py
 
       - name: Verify model loads
         run: |
