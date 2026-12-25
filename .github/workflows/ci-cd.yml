@@ -1,0 +1,71 @@
+name: Student Performance App CI/CD
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Train model (if model.pkl is missing)
+        run: |
+          if [ ! -f model.pkl ]; then
+            echo "Training model..."
+            python train_model.py
+          else
+            echo "model.pkl already present"
+          fi
+
+      - name: Verify model loads
+        run: |
+          python -c "
+          import joblib
+          model = joblib.load('model.pkl')
+          print('Model loaded successfully:', type(model))
+          "
+
+      - name: Syntax check Python files
+        run: |
+          python -m py_compile app.py train_model.py
+          echo "Syntax OK"
+
+      - name: Test Flask app
+        run: |
+          python -c "
+          from app import app
+          client = app.test_client()
+          response = client.get('/')
+          assert response.status_code == 200, f'Expected 200, got {response.status_code}'
+          print('GET / returned 200 – Flask app is working')
+          "
+
+  # Optional: deploy job example (uncomment and add secrets to enable)
+  # deploy:
+  #   needs: test
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Deploy to Heroku
+  #       uses: akhileshns/heroku-deploy@v3.13.15
+  #       with:
+  #         heroku_api_key: ${{ https://dashboard.heroku.com/account#:~:text=%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2 }}
+  #         heroku_app_name: "your-student-performance-app"
+  #         heroku_email: "your-email@example.com"
